@@ -1,5 +1,10 @@
 # Vercel environments and checked deployments
 
+Vercel releases are manual by default. All PR and branch quality checks still run.
+Enable automatic publication only after verifying deployment credentials, by setting
+the GitHub repository variable `VERCEL_AUTO_DEPLOY=true`. This GitHub Actions control
+does not belong in the application environment manifest.
+
 Staging domains (branch `staging`, Vercel Preview):
 
 - API: https://staging-api.usebonde.com

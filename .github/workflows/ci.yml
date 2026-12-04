@@ -75,7 +75,8 @@ jobs:
         run: node -e 'if(Object.values(JSON.parse(process.env.RESULTS)).some(j=>j.result!=="success"))process.exit(1)'
   deploy:
     name: Deploy checked commit
-    if: github.event_name == 'push' && (github.ref_name == 'staging' || github.ref_name == 'main')
+    # Keep releases manual until CI credentials have verified project access.
+    if: vars.VERCEL_AUTO_DEPLOY == 'true' && github.event_name == 'push' && (github.ref_name == 'staging' || github.ref_name == 'main')
     needs: [check]
     runs-on: ubuntu-latest
     permissions:

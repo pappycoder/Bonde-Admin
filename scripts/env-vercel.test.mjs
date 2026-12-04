@@ -1,3 +1,4 @@
+import { retiredPaymentVariables } from './payment-env.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
@@ -47,10 +48,10 @@ test('database, banking, auth and encryption variables cannot be shared', () => 
     'NEXT_PUBLIC_API_URL',
     'DIRECT_URL',
     'SUDO_API_KEY',
-    'SAFE_HAVEN_PRIVATE_KEY',
+    'PAYSTACK_SECRET_KEY',
     'CARD_ENCRYPTION_KEY',
     'SUPABASE_SERVICE_ROLE_KEY',
-    'FINANCE_JOB_TOKEN',
+    'BONDE_JOBS_AUTH_TOKEN',
   ]) {
     assert.throws(() => normalize({ ...base(), shared: { [key]: '' } }), /cannot be shared/);
   }
@@ -211,4 +212,21 @@ test('environment exports preserve JSON, multiline secrets, quotes, comments and
   for (const value of values)
     assert.equal(parseEnv('VALUE=' + formatEnvValue(value) + '\n').VALUE, value);
   assert.throws(() => formatEnvValue('null\0byte'), /cannot be represented/);
+});
+
+// Refuse stale pulls/manifests before they can restore old aliases or credentials.
+test('retired payment variables cannot re-enter a manifest', () => {
+  for (const key of Object.keys(retiredPaymentVariables)) {
+    const m = { version: 1, project: { kind: 'backend' }, shared: {},
+      preview: { [key]: 'do-not-log-this-value' }, production: {} };
+    assert.throws(() => normalize(m), (error) =>
+      error.message.includes(key) && !error.message.includes('do-not-log-this-value'));
+  }
+});
+
+test('renamed job and issuer credentials cannot enter a public build', () => {
+  for (const key of ['NEXT_PUBLIC_BONDE_JOBS_AUTH_TOKEN','NEXT_PUBLIC_SUDO_WEBHOOK_AUTH_TOKEN','NEXT_PUBLIC_SUDO_API_KEY','NEXT_PUBLIC_PAYSTACK_WEBHOOK_SIGNING_SECRET']) {
+    const m={version:1,project:{kind:'web'},shared:{},preview:{[key]:'private-value'},production:{}};
+    assert.throws(()=>normalize(m),/Server credential/);
+  }
 });
