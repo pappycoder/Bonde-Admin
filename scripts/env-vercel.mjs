@@ -1,3 +1,4 @@
+import { retiredPaymentVariables } from './payment-env.mjs';
 import { readFileSync, writeFileSync, existsSync, mkdtempSync, rmSync, chmodSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -8,11 +9,11 @@ import { pathToFileURL } from 'node:url';
 
 export const sections = ['shared', 'preview', 'production'];
 const isolated =
-  /^(DATABASE_URL|DIRECT_URL|SUPABASE_.*|REDIS_URL|AUTH_TOKEN_SECRET|CARD_ENCRYPTION_KEY|MFA_ENCRYPTION_KEY|KYC_HASH_SECRET|FINANCE_.*|SUDO_.*|SAFE_HAVEN_.*|FIREBASE_.*|NEXT_PUBLIC_.*API_URL|API_URL|SOCKET_URL|APP_ENV|PUBLIC_URL|ADMIN_APP_URL|CORS_ORIGINS)$/;
+  /^(DATABASE_URL|DIRECT_URL|SUPABASE_.*|REDIS_URL|AUTH_TOKEN_SECRET|CARD_ENCRYPTION_KEY|MFA_ENCRYPTION_KEY|KYC_HASH_SECRET|BONDE_PAYMENTS_.*|BONDE_JOBS_.*|SUDO_.*|PAYSTACK_.*|FIREBASE_.*|NEXT_PUBLIC_.*API_URL|API_URL|SOCKET_URL|APP_ENV|PUBLIC_URL|ADMIN_APP_URL|CORS_ORIGINS)$/;
 const reserved = /^(VERCEL(?:_|$)|GITHUB_|NX_|TURBO_|CI$|PATH$|HOME$|NODE_OPTIONS$)/;
 const mobileKeys = new Set(['API_URL', 'SUPABASE_URL', 'SOCKET_URL', 'APP_ENV']);
 const forbiddenPublic =
-  /(SERVICE_ROLE|PRIVATE_KEY|ENCRYPTION_KEY|TOKEN_SECRET|DATABASE_URL|DIRECT_URL)/;
+  /(SERVICE_ROLE|PRIVATE_KEY|ENCRYPTION_KEY|TOKEN_SECRET|SECRET_KEY|SIGNING_SECRET|AUTH_TOKEN|API_KEY|DATABASE_URL|DIRECT_URL)/;
 const placeholder = (v) => /\[SENSITIVE\]|\[REDACTED\]|\$\{/.test(v);
 const nonempty = (v) => v !== undefined && v !== null && String(v).trim() !== '';
 export function normalize(manifest) {
@@ -22,6 +23,8 @@ export function normalize(manifest) {
     if (!manifest[scope] || typeof manifest[scope] !== 'object' || Array.isArray(manifest[scope]))
       throw new Error(`Missing ${scope} object`);
     for (const [key, raw] of Object.entries(manifest[scope])) {
+      if (Object.hasOwn(retiredPaymentVariables, key))
+        throw new Error(`Retired payment variable: ${key}${retiredPaymentVariables[key] ? `; use ${retiredPaymentVariables[key]}` : '; remove it'}`);
       if (!/^[A-Z][A-Z0-9_]*$/.test(key) || reserved.test(key))
         throw new Error(`Unsupported variable name: ${key}`);
       if (manifest.project.kind === 'mobile' && !mobileKeys.has(key))
@@ -110,8 +113,8 @@ export function validateDeployment(manifest, target) {
       (!stagingAuth || new URL(stagingAuth).hostname === new URL(vars.SUPABASE_URL).hostname)
     )
       throw new Error('Production requires a separate Supabase Auth project');
-    if (vars.FINANCE_ENABLED === 'true' || vars.SERVICE_PURCHASES_ENABLED === 'true') {
-      if (vars.FINANCE_ENVIRONMENT !== (target === 'preview' ? 'sandbox' : 'production'))
+    if (vars.BONDE_PAYMENTS_ENABLED === 'true') {
+      if (vars.BONDE_PAYMENTS_ENVIRONMENT !== (target === 'preview' ? 'sandbox' : 'production'))
         throw new Error('Payment provider environment does not match deployment environment');
     }
   }
