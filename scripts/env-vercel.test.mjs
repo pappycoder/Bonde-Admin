@@ -48,7 +48,7 @@ test('database, banking, auth and encryption variables cannot be shared', () => 
     'NEXT_PUBLIC_API_URL',
     'DIRECT_URL',
     'SUDO_API_KEY',
-    'PAYSTACK_SECRET_KEY',
+    'FLUTTERWAVE_SECRET_KEY',
     'CARD_ENCRYPTION_KEY',
     'SUPABASE_SERVICE_ROLE_KEY',
     'BONDE_JOBS_AUTH_TOKEN',
@@ -225,8 +225,16 @@ test('retired payment variables cannot re-enter a manifest', () => {
 });
 
 test('renamed job and issuer credentials cannot enter a public build', () => {
-  for (const key of ['NEXT_PUBLIC_BONDE_JOBS_AUTH_TOKEN','NEXT_PUBLIC_SUDO_WEBHOOK_AUTH_TOKEN','NEXT_PUBLIC_SUDO_API_KEY','NEXT_PUBLIC_PAYSTACK_WEBHOOK_SIGNING_SECRET']) {
+  for (const key of ['NEXT_PUBLIC_BONDE_JOBS_AUTH_TOKEN','NEXT_PUBLIC_SUDO_WEBHOOK_AUTH_TOKEN','NEXT_PUBLIC_SUDO_API_KEY','NEXT_PUBLIC_FLUTTERWAVE_WEBHOOK_SIGNING_SECRET']) {
     const m={version:1,project:{kind:'web'},shared:{},preview:{[key]:'private-value'},production:{}};
     assert.throws(()=>normalize(m),/Server credential/);
+  }
+});
+
+test('rejects all retired provider variables, including Safe Haven variants', () => {
+  for (const key of ['PAYSTACK_PUBLIC_KEY', 'SAFEHAVEN_CLIENT_ID', 'SAFE_HAVEN_PRIVATE_KEY']) {
+    const manifest = base();
+    manifest.preview[key] = 'fixture';
+    assert.throws(() => normalize(manifest), /Retired payment variable/);
   }
 });

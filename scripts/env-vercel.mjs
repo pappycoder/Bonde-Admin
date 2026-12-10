@@ -9,7 +9,7 @@ import { pathToFileURL } from 'node:url';
 
 export const sections = ['shared', 'preview', 'production'];
 const isolated =
-  /^(DATABASE_URL|DIRECT_URL|SUPABASE_.*|REDIS_URL|AUTH_TOKEN_SECRET|CARD_ENCRYPTION_KEY|MFA_ENCRYPTION_KEY|KYC_HASH_SECRET|BONDE_PAYMENTS_.*|BONDE_JOBS_.*|SUDO_.*|PAYSTACK_.*|FIREBASE_.*|NEXT_PUBLIC_.*API_URL|API_URL|SOCKET_URL|APP_ENV|PUBLIC_URL|ADMIN_APP_URL|CORS_ORIGINS)$/;
+  /^(DATABASE_URL|DIRECT_URL|SUPABASE_.*|REDIS_URL|AUTH_TOKEN_SECRET|CARD_ENCRYPTION_KEY|MFA_ENCRYPTION_KEY|KYC_HASH_SECRET|BONDE_PAYMENTS_.*|BONDE_JOBS_.*|SUDO_.*|FLUTTERWAVE_.*|FIREBASE_.*|NEXT_PUBLIC_.*API_URL|API_URL|SOCKET_URL|APP_ENV|PUBLIC_URL|ADMIN_APP_URL|CORS_ORIGINS)$/;
 const reserved = /^(VERCEL(?:_|$)|GITHUB_|NX_|TURBO_|CI$|PATH$|HOME$|NODE_OPTIONS$)/;
 const mobileKeys = new Set(['API_URL', 'SUPABASE_URL', 'SOCKET_URL', 'APP_ENV']);
 const forbiddenPublic =
@@ -23,7 +23,7 @@ export function normalize(manifest) {
     if (!manifest[scope] || typeof manifest[scope] !== 'object' || Array.isArray(manifest[scope]))
       throw new Error(`Missing ${scope} object`);
     for (const [key, raw] of Object.entries(manifest[scope])) {
-      if (Object.hasOwn(retiredPaymentVariables, key))
+      if (/^(PAYSTACK|SAFE_?HAVEN)_/.test(key) || Object.hasOwn(retiredPaymentVariables, key))
         throw new Error(`Retired payment variable: ${key}${retiredPaymentVariables[key] ? `; use ${retiredPaymentVariables[key]}` : '; remove it'}`);
       if (!/^[A-Z][A-Z0-9_]*$/.test(key) || reserved.test(key))
         throw new Error(`Unsupported variable name: ${key}`);
