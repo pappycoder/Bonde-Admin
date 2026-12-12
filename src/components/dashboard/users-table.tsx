@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "cn";
+import { UserPlanBadge } from "./user-plan-badge";
 import { MoreHorizontal } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
@@ -110,6 +111,7 @@ export function UsersTable({
         <TableHeader>
           <TableRow className="hover:bg-transparent">
             <TableHead>User</TableHead>
+            <TableHead>Plan</TableHead>
             <TableHead className="hidden md:table-cell">Balance</TableHead>
             <TableHead>Status</TableHead>
             <TableHead className="hidden lg:table-cell">Last updated</TableHead>
@@ -147,6 +149,9 @@ export function UsersTable({
                     </span>
                   </div>
                 </Link>
+              </TableCell>
+              <TableCell>
+                <UserPlanBadge plan={user.plan} />
               </TableCell>
               <TableCell className="hidden font-medium tabular-nums md:table-cell">
                 {formatMoney(user.balance, user.currency)}

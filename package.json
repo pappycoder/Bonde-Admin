@@ -15,7 +15,9 @@
     "env:validate": "node scripts/env-vercel.mjs validate",
     "env:export": "node scripts/env-vercel.mjs export",
     "test:env": "node --test scripts/env-vercel.test.mjs",
-    "env:github": "node scripts/env-vercel.mjs github"
+    "env:github": "node scripts/env-vercel.mjs github",
+    "test:kpis": "node --test tests/kpi-report.test.mjs",
+    "test:kpis:browser": "node tests/kpi-browser.mjs"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",
