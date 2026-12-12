@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "cn";
+import { UserPlanBadge } from "./user-plan-badge";
 import {
   ArrowLeft,
   Ban,
@@ -226,7 +227,19 @@ export function UserDetailView({ userId }: { userId: string }) {
             </div>
           </CardHeader>
           <CardContent>
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <div className="space-y-1.5">
+                <p className="text-xs text-muted-foreground">Plan</p>
+                <UserPlanBadge plan={user.plan} />
+                {user.planExpiresAt && (
+                  <p className="text-xs text-muted-foreground">
+                    Expires{" "}
+                    {new Date(user.planExpiresAt).toLocaleDateString("en-NG", {
+                      timeZone: "Africa/Lagos",
+                    })}
+                  </p>
+                )}
+              </div>
               <div className="space-y-1.5">
                 <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
                   <Wallet className="size-3.5" /> Balance
