@@ -107,3 +107,8 @@ Deploy anywhere Node.js runs (Vercel, Railway, Fly.io, your own server):
 ## License
 
 MIT — use it as a starting point for your own projects.
+## KPI reporting
+
+Dashboard and analytics use the admin-only `/api/admin/kpis` report. The backend must be migrated and deployed first. The new AI Usage and Financial Efficiency sections default to hidden, including exports. Enable them with the backend variables `BONDE_KPI_SHOW_AI_USAGE=true` and `BONDE_KPI_SHOW_FINANCIAL_EFFICIENCY=true`; existing `/ai-usage` remains available.
+
+Run `pnpm test:kpis` to verify section/export visibility combinations and unavailable values. Reporting definitions, import examples and migration instructions are in `Bonde-Backend/docs/admin-kpi-reporting.md` in the shared workspace.

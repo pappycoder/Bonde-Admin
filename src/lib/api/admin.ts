@@ -19,6 +19,8 @@ export interface AdminUser {
   phoneVerified: boolean;
   onboardingCompleted: boolean;
   status: AdminUserStatus;
+  plan: "FREE" | "PREMIUM";
+  planExpiresAt: string | null;
   balance: string;
   currency: string;
   accountNumber: string | null;
@@ -78,7 +80,6 @@ export interface AdminTransactionDetail extends AdminTransaction {
 }
 
 export type AdminUserNames = Record<string, string>;
-
 
 export interface AdminStatsSeriesPoint {
   /** Day label ("Sep 12") for short windows, month + year ("Sep 26") for long. */
